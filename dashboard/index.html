@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols, ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <p class="eyebrow">SEALED SNAPSHOT &middot; <span id="asof">—</span></p>
+      <h1>Token Launch Radar</h1>
+      <p class="tagline">Every protocol that records no token yet, ranked by what its token would be worth if the protocol's record stayed as it is. A reader's board, not a prediction: nothing here says whether or when a token is issued.</p>
+    </div>
+    <div class="hero-value">
+      <p class="hero-label">Top implied value</p>
+      <p class="hero-num" id="heroValue">—</p>
+      <p class="hero-name" id="heroName">—</p>
+    </div>
+  </div>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<section class="controls" aria-label="Board controls">
+  <label class="ctl">Search
+    <input id="q" type="search" placeholder="Protocol name or slug…" autocomplete="off">
+  </label>
+  <label class="ctl">Category
+    <select id="cat"><option value="">All categories</option></select>
+  </label>
+  <label class="ctl check"><input id="watchOnly" type="checkbox"> Watchlist only</label>
+  <label class="ctl">Sort by
+    <select id="sort">
+      <option value="implied">Implied value</option>
+      <option value="tvl">TVL</option>
+      <option value="growth">7-day change</option>
+      <option value="age">Age (oldest first)</option>
+    </select>
+  </label>
+  <p class="count" id="count">—</p>
+</section>
+
+<main class="board-wrap">
+  <table class="board" id="board">
+    <thead>
+      <tr>
+        <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+        <th class="num">TVL</th><th class="num">7d</th><th class="num">Implied value</th><th class="num">Comp &times;</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="hint">Click any row for the protocol's detail view: the value maths, shown step by step, and its farm plan.</p>
+</main>
+
+<section class="detail" id="detail" hidden>
+  <button class="close" id="closeDetail" type="button">&times; Close detail</button>
+  <div id="detailBody"></div>
+</section>
+
+<section class="panel" id="livePanel">
+  <h2>Live tokens, kept apart</h2>
+  <p class="panel-note">These protocols already have a token that trades, so they never enter the ranked board. They are the comparables the model is calibrated on: the market's own values, by market cap. The board's comp multiple for a category is the median market-cap / TVL of its live-token protocols, blended with the global median.</p>
+  <table class="mini" id="liveTable">
+    <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th></tr></thead>
+    <tbody id="liveRows"></tbody>
+  </table>
+</section>
+
+<section class="panel" id="method">
+  <h2>How the implied value is computed</h2>
+  <p class="formula">implied = TVL &times; comp &times; growth &times; maturity &times; breadth</p>
+  <ul class="method-list">
+    <li><b>comp</b> — median market-cap / TVL of live-token protocols in the same category, blended 65/35 with the global median, clamped to 0.05–1.00.</li>
+    <li><b>growth</b> — the protocol's 7-day TVL change, clamped to &minus;50…+150%, mapped to 0.70–1.90. No reported change counts as flat.</li>
+    <li><b>maturity</b> — days since first tracked, mapped to 0.75–1.00 over four years. Unknown age counts as one year.</li>
+    <li><b>breadth</b> — 1 + 0.03 &times; ln(chains). One chain scores 1.00.</li>
+  </ul>
+  <p class="panel-note">No protocol name is ever special-cased: the same function scores every row. The watchlist (TVL at or above $50M, no token recorded, not a wrapped, staked or bridged product) is the floor, never the ceiling — the board also ranks the pre-token protocols below the floor, by TVL, because the radar exists to find the early ones. The snapshot's own watchlist rule is applied to every row added below the floor, so centralised exchanges, bridges and wrapped or staked products never enter the board: their TVL is custodial balances or value passing through, not protocol value a token would price.</p>
+  <table class="mini" id="compTable">
+    <thead><tr><th>Category</th><th class="num">Live tokens</th><th class="num">Median mcap / TVL</th><th class="num">Comp used</th></tr></thead>
+    <tbody id="compRows"></tbody>
+  </table>
+  <h3>How to farm, and what it costs</h3>
+  <p class="panel-note">Every row carries a six-step farm plan with what each step costs and how long it takes. The steps are written for that protocol — its chains, its category, its size — and they cap personal exposure: no more than $100 until a token launches, and never money needed for living costs. A farm is a lottery ticket, not income.</p>
+</section>
+
+<footer class="foot">
+  <p>Token Launch Radar &middot; model <span id="modelVer">—</span> &middot; data: sealed DefiLlama snapshot, <span id="srcDate">—</span>. “Records no token” means the snapshot's record carries no token for the protocol — it is not proof the protocol has none.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
